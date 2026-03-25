@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<!--
+   ______                            __
+  / ____/___  ____ ___  ____  __  __/ /____  _____
+ / /   / __ \/ __ `__ \/ __ \/ / / / __/ _ \/ ___/
+/ /___/ /_/ / / / / / / /_/ / /_/ / /_/  __/ /
+\____/\____/_/ /_/ /_/ .___/\__,_/\__/\___/_/
+                    /_/
+        Created with Perplexity Computer
+        https://www.perplexity.ai/computer
+-->
+<meta name="generator" content="Perplexity Computer">
+<meta name="author" content="Perplexity Computer">
+<meta property="og:see_also" content="https://www.perplexity.ai/computer">
+<link rel="author" href="https://www.perplexity.ai/computer">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Генератор этикеток</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<div class="app-layout">
+  <!-- Sidebar: Form -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <svg class="logo-icon" width="28" height="28" viewBox="0 0 28 28" fill="none" aria-label="Генератор этикеток">
+        <rect x="2" y="4" width="3" height="20" rx="1" fill="currentColor"/>
+        <rect x="7" y="4" width="2" height="20" rx="1" fill="currentColor"/>
+        <rect x="11" y="4" width="4" height="20" rx="1" fill="currentColor"/>
+        <rect x="17" y="4" width="2" height="20" rx="1" fill="currentColor"/>
+        <rect x="21" y="4" width="3" height="20" rx="1" fill="currentColor"/>
+        <rect x="26" y="4" width="1" height="20" rx="0.5" fill="currentColor"/>
+      </svg>
+      <h1 class="sidebar-title">Генератор этикеток</h1>
+    </div>
+
+    <!-- Product Selector from Google Sheets -->
+    <div class="sheet-section">
+      <div class="sheet-header">
+        <label>Выбор товара из таблицы</label>
+        <button type="button" id="refreshDataBtn" class="btn-icon" title="Обновить данные из таблицы">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+        </button>
+      </div>
+      <div class="product-search-wrapper">
+        <input type="text" id="productSearch" placeholder="Поиск по артикулу или названию..." autocomplete="off">
+        <div class="product-dropdown" id="productDropdown"></div>
+      </div>
+      <span class="field-hint" id="sheetStatus">Загрузка данных...</span>
+    </div>
+
+    <div class="form-divider"></div>
+
+    <form id="labelForm" class="form">
+      <div class="form-group">
+        <label for="brand">Бренд</label>
+        <input type="text" id="brand" value="" placeholder="Название бренда">
+      </div>
+
+      <div class="form-group">
+        <label for="productName">Наименование товара</label>
+        <textarea id="productName" rows="2" placeholder="Описание товара"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="article">Артикул</label>
+        <input type="text" id="article" value="" placeholder="Артикул товара">
+      </div>
+
+      <div class="form-group">
+        <label for="barcodeNumber">Штрихкод (введите 12-13 цифр)</label>
+        <div class="barcode-input-row">
+          <input type="text" id="barcodeNumber" value="" placeholder="Введите цифры штрихкода" maxlength="15">
+          <button type="button" id="generateBarcodeBtn" class="btn btn-generate">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
+            Сгенерировать
+          </button>
+        </div>
+        <span class="field-hint" id="barcodeHint"></span>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="form-group">
+        <label for="packerName">Имя упаковщика</label>
+        <input type="text" id="packerName" value="ДИМА" placeholder="Имя">
+      </div>
+
+      <div class="form-group">
+        <label for="supplier">Поставщик</label>
+        <input type="text" id="supplier" value="ИП Чудаков Михаил Олегович" placeholder="Название поставщика">
+      </div>
+
+      <div class="form-actions">
+        <button type="button" id="downloadPdfBtn" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Скачать PDF
+        </button>
+        <button type="button" id="downloadPngBtn" class="btn btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Скачать PNG
+        </button>
+      </div>
+    </form>
+  </aside>
+
+  <!-- Main: Preview -->
+  <main class="preview-area">
+    <div class="preview-header">
+      <span class="preview-badge">Предпросмотр</span>
+      <span class="preview-size">75 × 120 мм</span>
+    </div>
+
+    <div class="preview-container">
+      <div class="label-wrapper" id="labelWrapper">
+        <div class="label" id="labelPreview">
+          <div class="label-brand" id="previewBrand">БРЕНД</div>
+          <div class="label-product" id="previewProduct">Выберите товар из списка</div>
+          <div class="label-packer">
+            <span class="packer-text">Упаковал с любовью</span>
+            <span class="packer-name" id="previewPacker">ДИМА ♡</span>
+          </div>
+          <div class="label-review">
+            <span>Оставьте, пожалуйста, отзыв,</span>
+            <span>ему будет очень приятно ☺</span>
+          </div>
+          <div class="label-barcode">
+            <svg id="barcodeCanvas"></svg>
+          </div>
+          <div class="label-footer">
+            <div class="label-supplier" id="previewSupplier">Поставщик: ИП Чудаков Михаил Олегович</div>
+            <div class="label-article" id="previewArticle">Артикул: —</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="barcode-link">
+      <a href="https://barcode.tec-it.com/ru/" target="_blank" rel="noopener noreferrer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        barcode.tec-it.com — генерация штрихкодов онлайн
+      </a>
+    </div>
+  </main>
+</div>
+
+<footer class="app-footer">
+  <a href="https://www.perplexity.ai/computer" target="_blank" rel="noopener noreferrer">
+    Created with Perplexity Computer
+  </a>
+</footer>
+
+<script src="./app.js"></script>
+</body>
+</html>
